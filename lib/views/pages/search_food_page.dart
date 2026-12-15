@@ -1,8 +1,9 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../data/food_catalog.dart';
 import '../../models/food_item.dart';
+import '../../services/online_food_service.dart';
 import '../../viewmodels/food_viewmodel.dart';
 import 'food_detail_page.dart';
 
@@ -14,10 +15,41 @@ class SearchFoodPage extends StatefulWidget {
 }
 
 class _SearchFoodPageState extends State<SearchFoodPage> {
-  final TextEditingController _searchController =
-      TextEditingController();
+  final TextEditingController _searchController = TextEditingController();
 
   String _searchQuery = '';
+
+  final _onlineService = OnlineFoodService();
+  OnlineSearchResult? _online;
+  bool _searchingOnline = false;
+  int _requestId = 0;
+
+  // Online search runs only on request, because of API rate limits.
+  Future<void> _searchOnline() async {
+    final query = _searchQuery.trim();
+    if (query.isEmpty) return;
+
+    final requestId = ++_requestId;
+    setState(() => _searchingOnline = true);
+
+    final result = await _onlineService.search(query);
+
+    // Ignore the answer if the query changed in the meantime.
+    if (!mounted || requestId != _requestId) return;
+    setState(() {
+      _online = result;
+      _searchingOnline = false;
+    });
+  }
+
+  void _setQuery(String value) {
+    setState(() {
+      _searchQuery = value;
+      _online = null;
+      _searchingOnline = false;
+      _requestId++;
+    });
+  }
 
   @override
   void dispose() {
@@ -30,8 +62,40 @@ class _SearchFoodPageState extends State<SearchFoodPage> {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const FoodDetailPage(),
+      MaterialPageRoute(builder: (_) => const FoodDetailPage()),
+    );
+  }
+
+  Widget _buildOnlineSection(bool noResults) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        children: [
+          if (noResults)
+            const Text(
+              'No saved food matches. Search online or add it with '
+              'Custom Food.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: Colors.grey),
+            ),
+          const SizedBox(height: 8),
+          if (_searchingOnline)
+            const CircularProgressIndicator()
+          else
+            OutlinedButton.icon(
+              onPressed: _searchOnline,
+              icon: const Icon(Icons.public),
+              label: const Text('Search online'),
+            ),
+          if (_online != null && _online!.foods.isEmpty)
+            const Text('No online results.'),
+          for (final note in _online?.notes ?? const <String>[])
+            Text(
+              note,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
+            ),
+        ],
       ),
     );
   }
@@ -39,14 +103,13 @@ class _SearchFoodPageState extends State<SearchFoodPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Search Food'),
-      ),
+      appBar: AppBar(title: const Text('Search Food')),
       body: Consumer<FoodViewModel>(
         builder: (context, viewModel, child) {
-          // Combine default food and user-saved foods.
+          // Combine default, catalog and user-saved foods.
           final List<FoodItem> allFoods = [
             viewModel.defaultFood,
+            ...foodCatalog,
             ...viewModel.foods,
           ];
 
@@ -60,13 +123,14 @@ class _SearchFoodPageState extends State<SearchFoodPage> {
           final foods = uniqueFoods.values.toList();
 
           // Filter foods based on the search query.
-          final results = _searchQuery.trim().isEmpty
+          final localResults = _searchQuery.trim().isEmpty
               ? <FoodItem>[]
               : foods.where((food) {
                   return food.name.toLowerCase().contains(
-                        _searchQuery.trim().toLowerCase(),
-                      );
+                    _searchQuery.trim().toLowerCase(),
+                  );
                 }).toList();
+          final results = [...localResults, ...?_online?.foods];
 
           return Padding(
             padding: const EdgeInsets.all(20),
@@ -75,11 +139,9 @@ class _SearchFoodPageState extends State<SearchFoodPage> {
               children: [
                 TextField(
                   controller: _searchController,
-                  onChanged: (value) {
-                    setState(() {
-                      _searchQuery = value;
-                    });
-                  },
+                  onChanged: _setQuery,
+                  textInputAction: TextInputAction.search,
+                  onSubmitted: (_) => _searchOnline(),
                   decoration: InputDecoration(
                     hintText: 'Search food...',
                     prefixIcon: const Icon(Icons.search),
@@ -88,9 +150,7 @@ class _SearchFoodPageState extends State<SearchFoodPage> {
                             icon: const Icon(Icons.close),
                             onPressed: () {
                               _searchController.clear();
-                              setState(() {
-                                _searchQuery = '';
-                              });
+                              _setQuery('');
                             },
                           )
                         : null,
@@ -129,9 +189,7 @@ class _SearchFoodPageState extends State<SearchFoodPage> {
                           Text(
                             'Search for a food by entering its name.',
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.grey,
-                            ),
+                            style: TextStyle(color: Colors.grey),
                           ),
                         ],
                       ),
@@ -149,63 +207,55 @@ class _SearchFoodPageState extends State<SearchFoodPage> {
                   const SizedBox(height: 12),
 
                   Expanded(
-                    child: results.isEmpty
-                        ? const Center(
-                            child: Text(
-                              'No food found. Try another keyword.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                color: Colors.grey,
-                              ),
-                            ),
-                          )
-                        : ListView.separated(
-                            itemCount: results.length,
-                            separatorBuilder: (_, _) =>
-                                const Divider(height: 1),
-                            itemBuilder: (context, index) {
-                              final food = results[index];
+                    child: ListView.separated(
+                      itemCount: results.length + 1,
+                      separatorBuilder: (_, _) => const Divider(height: 1),
+                      itemBuilder: (context, index) {
+                        if (index == results.length) {
+                          return _buildOnlineSection(results.isEmpty);
+                        }
 
-                              return ListTile(
-                                contentPadding:
-                                    const EdgeInsets.symmetric(
-                                  vertical: 6,
-                                  horizontal: 4,
-                                ),
-                                leading: Container(
-                                  width: 46,
-                                  height: 46,
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFE8F0EA),
-                                    borderRadius:
-                                        BorderRadius.circular(12),
-                                  ),
-                                  child: const Icon(
-                                    Icons.restaurant,
-                                    color: Color(0xFF527A62),
-                                  ),
-                                ),
-                                title: Text(
-                                  food.name,
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF263D30),
-                                  ),
-                                ),
-                                subtitle: Text(
-                                  '${food.calories.toStringAsFixed(0)} kcal · '
-                                  'Protein ${food.protein.toStringAsFixed(1)} g',
-                                ),
-                                trailing: const Icon(
-                                  Icons.chevron_right,
-                                  color: Color(0xFF527A62),
-                                ),
-                                onTap: () {
-                                  _openFoodDetails(context, food);
-                                },
-                              );
-                            },
+                        final food = results[index];
+
+                        return ListTile(
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 6,
+                            horizontal: 4,
                           ),
+                          leading: Container(
+                            width: 46,
+                            height: 46,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFE8F0EA),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: const Icon(
+                              Icons.restaurant,
+                              color: Color(0xFF527A62),
+                            ),
+                          ),
+                          title: Text(
+                            food.name,
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: Color(0xFF263D30),
+                            ),
+                          ),
+                          subtitle: Text(
+                            '${food.calories.toStringAsFixed(0)} kcal · '
+                            'Protein ${food.protein.toStringAsFixed(1)} g'
+                            ' · ${food.source}',
+                          ),
+                          trailing: const Icon(
+                            Icons.chevron_right,
+                            color: Color(0xFF527A62),
+                          ),
+                          onTap: () {
+                            _openFoodDetails(context, food);
+                          },
+                        );
+                      },
+                    ),
                   ),
                 ],
               ],

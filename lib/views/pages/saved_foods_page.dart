@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -10,24 +9,17 @@ import 'food_detail_page.dart';
 class SavedFoodsPage extends StatelessWidget {
   const SavedFoodsPage({super.key});
 
-  Future<void> editFood(
-    BuildContext context,
-    FoodItem food,
-  ) async {
+  Future<void> editFood(BuildContext context, FoodItem food) async {
     final result = await Navigator.push<FoodItem>(
       context,
-      MaterialPageRoute(
-        builder: (_) => AddFoodPage(initialFood: food),
-      ),
+      MaterialPageRoute(builder: (_) => AddFoodPage(initialFood: food)),
     );
 
     if (result == null || !context.mounted) return;
 
     final viewModel = context.read<FoodViewModel>();
 
-    final index = viewModel.foods.indexWhere(
-      (item) => identical(item, food),
-    );
+    final index = viewModel.foods.indexWhere((item) => identical(item, food));
 
     if (index == -1) return;
 
@@ -45,18 +37,13 @@ class SavedFoodsPage extends StatelessWidget {
     } catch (_) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to update food.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Failed to update food.')));
     }
   }
 
-  Future<void> deleteFood(
-    BuildContext context,
-    FoodItem food,
-  ) async {
+  Future<void> deleteFood(BuildContext context, FoodItem food) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
@@ -77,9 +64,7 @@ class SavedFoodsPage extends StatelessWidget {
               onPressed: () {
                 Navigator.pop(dialogContext, true);
               },
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.red,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
               child: const Text('Delete'),
             ),
           ],
@@ -91,9 +76,7 @@ class SavedFoodsPage extends StatelessWidget {
 
     final viewModel = context.read<FoodViewModel>();
 
-    final index = viewModel.foods.indexWhere(
-      (item) => identical(item, food),
-    );
+    final index = viewModel.foods.indexWhere((item) => identical(item, food));
 
     if (index == -1) return;
 
@@ -103,18 +86,14 @@ class SavedFoodsPage extends StatelessWidget {
       if (!context.mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${food.name} removed from Saved Foods.'),
-        ),
+        SnackBar(content: Text('${food.name} removed from Saved Foods.')),
       );
     } catch (_) {
       if (!context.mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to delete food.'),
-        ),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Failed to delete food.')));
     }
   }
 
@@ -123,9 +102,7 @@ class SavedFoodsPage extends StatelessWidget {
 
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const FoodDetailPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const FoodDetailPage()),
     );
   }
 
@@ -148,9 +125,7 @@ class SavedFoodsPage extends StatelessWidget {
 
           if (viewModel.isLoading) {
             return const Center(
-              child: CircularProgressIndicator(
-                color: Color(0xFF527A62),
-              ),
+              child: CircularProgressIndicator(color: Color(0xFF527A62)),
             );
           }
 
@@ -180,10 +155,7 @@ class SavedFoodsPage extends StatelessWidget {
                       'Save your favorite foods from Food Details '
                       'or add your own custom food.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: Colors.grey,
-                        fontSize: 13,
-                      ),
+                      style: TextStyle(color: Colors.grey, fontSize: 13),
                     ),
                     const SizedBox(height: 20),
                     FilledButton.icon(
@@ -207,10 +179,7 @@ class SavedFoodsPage extends StatelessWidget {
             children: [
               Text(
                 '${foods.length} saved food${foods.length == 1 ? '' : 's'}',
-                style: const TextStyle(
-                  color: Colors.grey,
-                  fontSize: 13,
-                ),
+                style: const TextStyle(color: Colors.grey, fontSize: 13),
               ),
               const SizedBox(height: 14),
 
@@ -220,9 +189,7 @@ class SavedFoodsPage extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFFE5EDE6),
-                    ),
+                    border: Border.all(color: const Color(0xFFE5EDE6)),
                   ),
                   child: ListTile(
                     contentPadding: const EdgeInsets.symmetric(
@@ -231,10 +198,7 @@ class SavedFoodsPage extends StatelessWidget {
                     ),
                     leading: const CircleAvatar(
                       backgroundColor: Color(0xFFE8F0E9),
-                      child: Icon(
-                        Icons.restaurant,
-                        color: Color(0xFF527A62),
-                      ),
+                      child: Icon(Icons.restaurant, color: Color(0xFF527A62)),
                     ),
                     title: Text(
                       food.name,
@@ -273,10 +237,7 @@ class SavedFoodsPage extends StatelessWidget {
                           value: 'delete',
                           child: Row(
                             children: [
-                              Icon(
-                                Icons.delete_outline,
-                                color: Colors.red,
-                              ),
+                              Icon(Icons.delete_outline, color: Colors.red),
                               SizedBox(width: 10),
                               Text('Delete'),
                             ],

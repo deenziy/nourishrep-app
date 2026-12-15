@@ -1,4 +1,3 @@
-
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -20,11 +19,7 @@ class FoodDiaryRepository {
     final List<dynamic> decodedData = jsonDecode(storedData);
 
     return decodedData
-        .map(
-          (item) => FoodLogEntry.fromJson(
-            item as Map<String, dynamic>,
-          ),
-        )
+        .map((item) => FoodLogEntry.fromJson(item as Map<String, dynamic>))
         .toList();
   }
 

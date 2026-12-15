@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../models/food_item.dart';
@@ -8,9 +7,8 @@ import '../repositories/food_diary_repository.dart';
 class FoodDiaryViewModel extends ChangeNotifier {
   final FoodDiaryRepository _repository;
 
-  FoodDiaryViewModel({
-    FoodDiaryRepository? repository,
-  }) : _repository = repository ?? FoodDiaryRepository();
+  FoodDiaryViewModel({FoodDiaryRepository? repository})
+    : _repository = repository ?? FoodDiaryRepository();
 
   List<FoodLogEntry> _entries = [];
 
@@ -46,12 +44,15 @@ class FoodDiaryViewModel extends ChangeNotifier {
     final now = loggedAt ?? DateTime.now();
 
     final entry = FoodLogEntry(
-      id: now.microsecondsSinceEpoch.toString(),
+      id: DateTime.now().microsecondsSinceEpoch.toString(),
       foodName: food.name,
       caloriesPer100g: food.calories,
       proteinPer100g: food.protein,
       carbohydratesPer100g: food.carbohydrates,
       fatPer100g: food.fat,
+      fiberPer100g: food.fiber,
+      sugarPer100g: food.sugar,
+      sodiumPer100g: food.sodium,
       consumedGrams: consumedGrams,
       mealType: mealType,
       loggedAt: now,
@@ -67,9 +68,7 @@ class FoodDiaryViewModel extends ChangeNotifier {
 
   // Update an existing diary entry.
   Future<void> updateFoodLog(FoodLogEntry updatedEntry) async {
-    final index = _entries.indexWhere(
-      (entry) => entry.id == updatedEntry.id,
-    );
+    final index = _entries.indexWhere((entry) => entry.id == updatedEntry.id);
 
     if (index == -1) return;
 
@@ -104,10 +103,7 @@ class FoodDiaryViewModel extends ChangeNotifier {
   }
 
   // Get entries for a particular meal.
-  List<FoodLogEntry> getEntriesForMeal(
-    DateTime date,
-    MealType mealType,
-  ) {
+  List<FoodLogEntry> getEntriesForMeal(DateTime date, MealType mealType) {
     return getEntriesForDate(date)
         .where((entry) => entry.mealType == mealType)
         .toList();
@@ -129,8 +125,22 @@ class FoodDiaryViewModel extends ChangeNotifier {
   }
 
   double getTotalFat(DateTime date) {
+    return getEntriesForDate(date).fold(0, (total, entry) => total + entry.fat);
+  }
+
+  double getTotalFiber(DateTime date) {
     return getEntriesForDate(date)
-        .fold(0, (total, entry) => total + entry.fat);
+        .fold(0, (total, entry) => total + entry.fiber);
+  }
+
+  double getTotalSugar(DateTime date) {
+    return getEntriesForDate(date)
+        .fold(0, (total, entry) => total + entry.sugar);
+  }
+
+  double getTotalSodium(DateTime date) {
+    return getEntriesForDate(date)
+        .fold(0, (total, entry) => total + entry.sodium);
   }
 
   Future<void> clearDiary() async {

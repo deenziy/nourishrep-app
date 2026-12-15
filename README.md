@@ -8,14 +8,16 @@ This project implements the **Model-View-ViewModel (MVVM)** architectural patter
 
 ## 2. Key Features
 
-- **Food Management:** Add, edit, delete, and manage saved food items.
-- **Food Search:** Search available food items and view their nutritional information.
-- **Nutrition Tracking:** Record food consumption based on portion size.
-- **Food Diary:** Organize daily food records into breakfast, lunch, dinner, and snacks.
-- **Nutrition Summary:** Calculate daily calorie and macronutrient intake.
-- **Local Data Storage:** Persist food records using SharedPreferences.
+- **Profile & Goals:** Estimated daily targets (Mifflin-St Jeor) that can be edited manually.
+- **Food Search & Custom Food:** Starter catalog (estimated values) plus your own foods.
+- **Online Search:** Open Food Facts and USDA FoodData Central (USDA needs `--dart-define=USDA_API_KEY=your_key`).
+- **Food Diary:** Log by grams and meal, edit or delete entries, browse by date.
+- **Recipe Builder:** Calculate nutrition from ingredients.
+- **Workout Tracker:** Routines, exercise library, per-set weight, reps and RPE, history.
+- **Progress:** Daily and weekly summaries and exercise progress charts.
+- **Local Data Storage:** SharedPreferences.
 
-*Note: Recipe Builder and workout tracking are planned features and are not fully implemented yet.*
+*Not implemented yet: authentication, Cloud Firestore, TKPI food data and the Nourish AI assistant.*
 
 ## 3. MVVM Architecture
 

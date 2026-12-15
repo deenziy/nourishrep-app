@@ -1,14 +1,15 @@
-
 import 'package:material_ui/material_ui.dart';
 
 import '../../models/food_log_entry.dart';
 import '../../viewmodels/food_diary_viewmodel.dart';
+import 'edit_entry_dialog.dart';
 
 class MealSectionCard extends StatelessWidget {
   final FoodDiaryViewModel diaryViewModel;
   final MealType mealType;
   final String title;
   final IconData icon;
+  final DateTime date;
 
   const MealSectionCard({
     super.key,
@@ -16,14 +17,12 @@ class MealSectionCard extends StatelessWidget {
     required this.mealType,
     required this.title,
     required this.icon,
+    required this.date,
   });
 
   @override
   Widget build(BuildContext context) {
-    final todayEntries = diaryViewModel.getEntriesForMeal(
-      DateTime.now(),
-      mealType,
-    );
+    final todayEntries = diaryViewModel.getEntriesForMeal(date, mealType);
 
     final mealCalories = todayEntries.fold<double>(
       0,
@@ -36,19 +35,14 @@ class MealSectionCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: const Color(0xFFE5EDE6),
-        ),
+        border: Border.all(color: const Color(0xFFE5EDE6)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                icon,
-                color: const Color(0xFF527A62),
-              ),
+              Icon(icon, color: const Color(0xFF527A62)),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -73,10 +67,7 @@ class MealSectionCard extends StatelessWidget {
               padding: EdgeInsets.only(top: 12),
               child: Text(
                 'No meals yet',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey,
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey),
               ),
             )
           else
@@ -92,24 +83,28 @@ class MealSectionCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            entry.foodName,
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF263D30),
+                      child: InkWell(
+                        onTap: () => editEntry(context, diaryViewModel, entry),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              entry.foodName,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                                color: Color(0xFF263D30),
+                              ),
                             ),
-                          ),
-                          Text(
-                            '${entry.consumedGrams.toStringAsFixed(0)} g',
-                            style: const TextStyle(
-                              fontSize: 12,
-                              color: Colors.grey,
+                            Text(
+                              '${entry.consumedGrams.toStringAsFixed(0)} g'
+                              ' · tap to edit',
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                     Text(

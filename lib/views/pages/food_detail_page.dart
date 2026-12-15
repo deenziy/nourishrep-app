@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -6,6 +5,7 @@ import '../../models/food_item.dart';
 import '../../models/food_log_entry.dart';
 import '../../viewmodels/food_viewmodel.dart';
 import '../../viewmodels/food_diary_viewmodel.dart';
+import '../widgets/date_label.dart';
 
 class FoodDetailPage extends StatefulWidget {
   const FoodDetailPage({super.key});
@@ -15,10 +15,22 @@ class FoodDetailPage extends StatefulWidget {
 }
 
 class _FoodDetailPageState extends State<FoodDetailPage> {
-  final TextEditingController _gramsController =
-      TextEditingController(text: '100');
+  final TextEditingController _gramsController = TextEditingController(
+    text: '100',
+  );
 
   MealType selectedMealType = MealType.breakfast;
+  DateTime selectedDate = DateTime.now();
+
+  Future<void> pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: selectedDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) setState(() => selectedDate = picked);
+  }
 
   @override
   void dispose() {
@@ -32,15 +44,12 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
 
     final alreadySaved = viewModel.foods.any(
       (savedFood) =>
-          savedFood.name.trim().toLowerCase() ==
-          food.name.trim().toLowerCase(),
+          savedFood.name.trim().toLowerCase() == food.name.trim().toLowerCase(),
     );
 
     if (alreadySaved) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('This food is already in Saved Foods.'),
-        ),
+        const SnackBar(content: Text('This food is already in Saved Foods.')),
       );
       return;
     }
@@ -59,11 +68,8 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
     } catch (_) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to save food.'),
-        ),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Failed to save food.')));
     }
   }
 
@@ -73,19 +79,18 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
 
     if (grams == null || grams <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter a valid portion in grams.'),
-        ),
+        const SnackBar(content: Text('Please enter a valid portion in grams.')),
       );
       return;
     }
 
     try {
       await context.read<FoodDiaryViewModel>().addFoodToDiary(
-            food: food,
-            consumedGrams: grams,
-            mealType: selectedMealType,
-          );
+        food: food,
+        consumedGrams: grams,
+        mealType: selectedMealType,
+        loggedAt: selectedDate,
+      );
 
       if (!mounted) return;
 
@@ -104,9 +109,7 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
       if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to add food to diary.'),
-        ),
+        const SnackBar(content: Text('Failed to add food to diary.')),
       );
     }
   }
@@ -124,17 +127,10 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
     }
   }
 
-  Widget buildNutritionCard(
-    String value,
-    String label,
-    String unit,
-  ) {
+  Widget buildNutritionCard(String value, String label, String unit) {
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(
-          vertical: 16,
-          horizontal: 10,
-        ),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 10),
         decoration: BoxDecoration(
           color: const Color(0xFFE8F0E9),
           borderRadius: BorderRadius.circular(15),
@@ -152,17 +148,11 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
             const SizedBox(height: 4),
             Text(
               label,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-                fontSize: 14,
-              ),
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
             ),
             Text(
               unit,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontSize: 11, color: Colors.grey),
             ),
           ],
         ),
@@ -183,11 +173,9 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
               currentFood.name.trim().toLowerCase(),
         );
 
-        final grams =
-            double.tryParse(_gramsController.text.trim()) ?? 0;
+        final grams = double.tryParse(_gramsController.text.trim()) ?? 0;
 
-        final estimatedCalories =
-            currentFood.calories * grams / 100;
+        final estimatedCalories = currentFood.calories * grams / 100;
 
         return Scaffold(
           appBar: AppBar(
@@ -203,17 +191,10 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
 
           body: isLoading
               ? const Center(
-                  child: CircularProgressIndicator(
-                    color: Color(0xFF527A62),
-                  ),
+                  child: CircularProgressIndicator(color: Color(0xFF527A62)),
                 )
               : SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(
-                    18,
-                    10,
-                    18,
-                    24,
-                  ),
+                  padding: const EdgeInsets.fromLTRB(18, 10, 18, 24),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -230,46 +211,17 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
 
                       const Text(
                         'Discover your food nutrition.',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey,
-                        ),
+                        style: TextStyle(fontSize: 14, color: Colors.grey),
                       ),
 
                       const SizedBox(height: 18),
-
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(18),
-                        child: Image.network(
-                          'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=1000',
-                          height: 190,
-                          width: double.infinity,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return Container(
-                              height: 190,
-                              color: const Color(0xFFE5EDE6),
-                              child: const Center(
-                                child: Icon(
-                                  Icons.restaurant,
-                                  size: 60,
-                                  color: Color(0xFF527A62),
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-
-                      const SizedBox(height: 20),
 
                       // Food Name and Save Button
                       Row(
                         children: [
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   currentFood.name,
@@ -292,16 +244,12 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
                           ),
 
                           IconButton(
-                            tooltip: isSaved
-                                ? 'Already saved'
-                                : 'Save food',
+                            tooltip: isSaved ? 'Already saved' : 'Save food',
                             onPressed: isSaved
                                 ? null
                                 : () => saveFoodToLibrary(currentFood),
                             icon: Icon(
-                              isSaved
-                                  ? Icons.bookmark
-                                  : Icons.bookmark_border,
+                              isSaved ? Icons.bookmark : Icons.bookmark_border,
                               color: const Color(0xFF527A62),
                               size: 28,
                             ),
@@ -325,13 +273,13 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
                       Row(
                         children: [
                           buildNutritionCard(
-                            currentFood.calories.toString(),
+                            currentFood.calories.toStringAsFixed(1),
                             'Calories',
                             'kcal',
                           ),
                           const SizedBox(width: 10),
                           buildNutritionCard(
-                            currentFood.protein.toString(),
+                            currentFood.protein.toStringAsFixed(1),
                             'Protein',
                             'grams',
                           ),
@@ -343,17 +291,30 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
                       Row(
                         children: [
                           buildNutritionCard(
-                            currentFood.carbohydrates.toString(),
+                            currentFood.carbohydrates.toStringAsFixed(1),
                             'Carbs',
                             'grams',
                           ),
                           const SizedBox(width: 10),
                           buildNutritionCard(
-                            currentFood.fat.toString(),
+                            currentFood.fat.toStringAsFixed(1),
                             'Fat',
                             'grams',
                           ),
                         ],
+                      ),
+
+                      const SizedBox(height: 10),
+
+                      Text(
+                        'Sugar ${currentFood.sugar} g · '
+                        'Fiber ${currentFood.fiber} g · '
+                        'Sodium ${currentFood.sodium} mg · '
+                        'Source: ${currentFood.source}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey,
+                        ),
                       ),
 
                       const SizedBox(height: 24),
@@ -371,18 +332,14 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
 
                       const Text(
                         'Enter how much of this food you consumed.',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: Colors.grey,
-                        ),
+                        style: TextStyle(fontSize: 13, color: Colors.grey),
                       ),
 
                       const SizedBox(height: 12),
 
                       TextField(
                         controller: _gramsController,
-                        keyboardType:
-                            const TextInputType.numberWithOptions(
+                        keyboardType: const TextInputType.numberWithOptions(
                           decimal: true,
                         ),
                         onChanged: (_) => setState(() {}),
@@ -438,6 +395,12 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
                         },
                       ),
 
+                      TextButton.icon(
+                        onPressed: pickDate,
+                        icon: const Icon(Icons.calendar_today, size: 18),
+                        label: Text(dateLabel(selectedDate)),
+                      ),
+
                       const SizedBox(height: 20),
 
                       // Estimated Calories
@@ -449,8 +412,7 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
                           borderRadius: BorderRadius.circular(15),
                         ),
                         child: Column(
-                          crossAxisAlignment:
-                              CrossAxisAlignment.start,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
                               'Estimated Calories',
@@ -487,9 +449,7 @@ class _FoodDetailPageState extends State<FoodDetailPage> {
                         height: 52,
                         child: FilledButton.icon(
                           onPressed: () => addToDiary(currentFood),
-                          icon: const Icon(
-                            Icons.add_circle_outline,
-                          ),
+                          icon: const Icon(Icons.add_circle_outline),
                           label: const Text(
                             'Add Food to Diary',
                             style: TextStyle(

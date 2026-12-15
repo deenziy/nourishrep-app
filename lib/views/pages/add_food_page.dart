@@ -1,14 +1,11 @@
-
 import 'package:material_ui/material_ui.dart';
+
 import '../../models/food_item.dart';
 
 class AddFoodPage extends StatefulWidget {
   final FoodItem? initialFood;
 
-  const AddFoodPage({
-    super.key,
-    this.initialFood,
-  });
+  const AddFoodPage({super.key, this.initialFood});
 
   @override
   State<AddFoodPage> createState() => _AddFoodPageState();
@@ -22,6 +19,9 @@ class _AddFoodPageState extends State<AddFoodPage> {
   final _proteinController = TextEditingController();
   final _carbsController = TextEditingController();
   final _fatController = TextEditingController();
+  final _fiberController = TextEditingController();
+  final _sugarController = TextEditingController();
+  final _sodiumController = TextEditingController();
 
   bool get isEditing => widget.initialFood != null;
 
@@ -37,6 +37,9 @@ class _AddFoodPageState extends State<AddFoodPage> {
       _proteinController.text = food.protein.toString();
       _carbsController.text = food.carbohydrates.toString();
       _fatController.text = food.fat.toString();
+      _fiberController.text = food.fiber.toString();
+      _sugarController.text = food.sugar.toString();
+      _sodiumController.text = food.sodium.toString();
     }
   }
 
@@ -47,6 +50,9 @@ class _AddFoodPageState extends State<AddFoodPage> {
     _proteinController.dispose();
     _carbsController.dispose();
     _fatController.dispose();
+    _fiberController.dispose();
+    _sugarController.dispose();
+    _sodiumController.dispose();
     super.dispose();
   }
 
@@ -73,6 +79,7 @@ class _AddFoodPageState extends State<AddFoodPage> {
     required TextEditingController controller,
     required String hint,
     bool isNumber = false,
+    bool optional = false,
   }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
@@ -84,12 +91,12 @@ class _AddFoodPageState extends State<AddFoodPage> {
         decoration: InputDecoration(
           labelText: label,
           hintText: hint,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         ),
         validator: isNumber
-            ? validateNumber
+            ? (value) => optional && (value?.trim().isEmpty ?? true)
+                  ? null
+                  : validateNumber(value)
             : (value) {
                 if (value == null || value.trim().isEmpty) {
                   return 'Food name is required';
@@ -111,6 +118,12 @@ class _AddFoodPageState extends State<AddFoodPage> {
         .setProtein(double.parse(_proteinController.text))
         .setCarbohydrates(double.parse(_carbsController.text))
         .setFat(double.parse(_fatController.text))
+        .setFiber(double.tryParse(_fiberController.text) ?? 0)
+        .setSugar(double.tryParse(_sugarController.text) ?? 0)
+        .setSodium(double.tryParse(_sodiumController.text) ?? 0)
+        .setBrand(widget.initialFood?.brand)
+        .setSource(widget.initialFood?.source ?? 'Custom')
+        .setBarcode(widget.initialFood?.barcode)
         .build();
 
     final confirmed = await showDialog<bool>(
@@ -118,9 +131,7 @@ class _AddFoodPageState extends State<AddFoodPage> {
       builder: (dialogContext) {
         return AlertDialog(
           title: Text(
-            isEditing
-                ? 'Confirm Food Update'
-                : 'Confirm Food Details',
+            isEditing ? 'Confirm Food Update' : 'Confirm Food Details',
           ),
           content: Text(
             'Food: ${food.name}\n'
@@ -156,9 +167,7 @@ class _AddFoodPageState extends State<AddFoodPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text(isEditing ? 'Edit Food' : 'Add Food'),
-      ),
+      appBar: AppBar(title: Text(isEditing ? 'Edit Food' : 'Add Food')),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Form(
@@ -180,11 +189,8 @@ class _AddFoodPageState extends State<AddFoodPage> {
               Text(
                 isEditing
                     ? 'Update the nutritional information of your food.'
-                    : 'Enter the nutritional information of your food.',
-                style: const TextStyle(
-                  fontSize: 14,
-                  color: Colors.grey,
-                ),
+                    : 'Enter the nutritional information per 100 g.',
+                style: const TextStyle(fontSize: 14, color: Colors.grey),
               ),
 
               const SizedBox(height: 24),
@@ -222,6 +228,19 @@ class _AddFoodPageState extends State<AddFoodPage> {
                 hint: 'e.g. 3.6',
                 isNumber: true,
               ),
+
+              for (final (label, controller) in [
+                ('Sugar (g, optional)', _sugarController),
+                ('Fiber (g, optional)', _fiberController),
+                ('Sodium (mg, optional)', _sodiumController),
+              ])
+                buildInput(
+                  label: label,
+                  controller: controller,
+                  hint: 'per 100 g',
+                  isNumber: true,
+                  optional: true,
+                ),
 
               const SizedBox(height: 12),
 

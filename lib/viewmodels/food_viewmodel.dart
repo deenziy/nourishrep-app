@@ -1,4 +1,3 @@
-
 import 'package:flutter/foundation.dart';
 
 import '../models/food_item.dart';
@@ -8,7 +7,7 @@ class FoodViewModel extends ChangeNotifier {
   final FoodRepository _repository;
 
   FoodViewModel({FoodRepository? repository})
-      : _repository = repository ?? FoodRepository();
+    : _repository = repository ?? FoodRepository();
 
   final FoodItem defaultFood = const FoodItem(
     name: 'Grilled Chicken Breast',

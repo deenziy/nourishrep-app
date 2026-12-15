@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 
 class FeatureCard extends StatelessWidget {
@@ -26,19 +25,14 @@ class FeatureCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: const Color(0xFFE5EDE6),
-          ),
+          border: Border.all(color: const Color(0xFFE5EDE6)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             CircleAvatar(
               backgroundColor: const Color(0xFFE8F0E9),
-              child: Icon(
-                icon,
-                color: const Color(0xFF527A62),
-              ),
+              child: Icon(icon, color: const Color(0xFF527A62)),
             ),
             const SizedBox(height: 12),
             Text(
@@ -51,10 +45,7 @@ class FeatureCard extends StatelessWidget {
             const SizedBox(height: 5),
             Text(
               description,
-              style: const TextStyle(
-                fontSize: 12,
-                color: Colors.grey,
-              ),
+              style: const TextStyle(fontSize: 12, color: Colors.grey),
             ),
           ],
         ),

@@ -1,4 +1,3 @@
-
 import 'recipe_ingredient.dart';
 
 class Recipe {
@@ -27,14 +26,11 @@ class Recipe {
   double get totalCarbohydrates =>
       ingredients.fold(0, (sum, item) => sum + item.carbohydrates);
 
-  double get totalFat =>
-      ingredients.fold(0, (sum, item) => sum + item.fat);
+  double get totalFat => ingredients.fold(0, (sum, item) => sum + item.fat);
 
-  double get totalFiber =>
-      ingredients.fold(0, (sum, item) => sum + item.fiber);
+  double get totalFiber => ingredients.fold(0, (sum, item) => sum + item.fiber);
 
-  double get totalSugar =>
-      ingredients.fold(0, (sum, item) => sum + item.sugar);
+  double get totalSugar => ingredients.fold(0, (sum, item) => sum + item.sugar);
 
   double get totalSodium =>
       ingredients.fold(0, (sum, item) => sum + item.sodium);
@@ -52,23 +48,22 @@ class Recipe {
   // Only available when the user provides the final cooked weight.
   double? get caloriesPer100g =>
       cookedWeightGrams != null && cookedWeightGrams! > 0
-          ? totalCalories * 100 / cookedWeightGrams!
-          : null;
+      ? totalCalories * 100 / cookedWeightGrams!
+      : null;
 
   double? get proteinPer100g =>
       cookedWeightGrams != null && cookedWeightGrams! > 0
-          ? totalProtein * 100 / cookedWeightGrams!
-          : null;
+      ? totalProtein * 100 / cookedWeightGrams!
+      : null;
 
   double? get carbohydratesPer100g =>
       cookedWeightGrams != null && cookedWeightGrams! > 0
-          ? totalCarbohydrates * 100 / cookedWeightGrams!
-          : null;
+      ? totalCarbohydrates * 100 / cookedWeightGrams!
+      : null;
 
-  double? get fatPer100g =>
-      cookedWeightGrams != null && cookedWeightGrams! > 0
-          ? totalFat * 100 / cookedWeightGrams!
-          : null;
+  double? get fatPer100g => cookedWeightGrams != null && cookedWeightGrams! > 0
+      ? totalFat * 100 / cookedWeightGrams!
+      : null;
 
   Map<String, dynamic> toJson() {
     return {
@@ -92,8 +87,7 @@ class Recipe {
           )
           .toList(),
       servings: (json['servings'] as num?)?.toInt() ?? 1,
-      cookedWeightGrams:
-          (json['cookedWeightGrams'] as num?)?.toDouble(),
+      cookedWeightGrams: (json['cookedWeightGrams'] as num?)?.toDouble(),
     );
   }
 }

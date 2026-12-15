@@ -1,29 +1,26 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../viewmodels/food_viewmodel.dart';
 import '../../viewmodels/food_diary_viewmodel.dart';
+import '../../viewmodels/workout_viewmodel.dart';
+import '../widgets/target_summary.dart';
 import 'nutrition_tracker_page.dart';
+import 'profile_page.dart';
+import 'progress_page.dart';
+import 'workout_page.dart';
 
 class HomeDashboardPage extends StatelessWidget {
   const HomeDashboardPage({super.key});
 
-  void showComingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature is coming soon!'),
-        backgroundColor: const Color(0xFF527A62),
-      ),
-    );
+  void openPage(BuildContext context, Widget page) {
+    Navigator.push(context, MaterialPageRoute(builder: (_) => page));
   }
 
   void openNutritionTracker(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const NutritionTrackerPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const NutritionTrackerPage()),
     );
   }
 
@@ -42,10 +39,7 @@ class HomeDashboardPage extends StatelessWidget {
         const SizedBox(height: 4),
         Text(
           subtitle,
-          style: const TextStyle(
-            fontSize: 13,
-            color: Colors.grey,
-          ),
+          style: const TextStyle(fontSize: 13, color: Colors.grey),
         ),
       ],
     );
@@ -71,11 +65,7 @@ class HomeDashboardPage extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                icon,
-                color: const Color(0xFF527A62),
-                size: 27,
-              ),
+              Icon(icon, color: const Color(0xFF527A62), size: 27),
               const SizedBox(height: 12),
               Text(
                 title,
@@ -87,10 +77,7 @@ class HomeDashboardPage extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 subtitle,
-                style: const TextStyle(
-                  fontSize: 11,
-                  color: Color(0xFF626B63),
-                ),
+                style: const TextStyle(fontSize: 11, color: Color(0xFF626B63)),
               ),
             ],
           ),
@@ -120,10 +107,7 @@ class HomeDashboardPage extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               label,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Color(0xFF626B63),
-              ),
+              style: const TextStyle(fontSize: 11, color: Color(0xFF626B63)),
             ),
           ],
         ),
@@ -147,7 +131,7 @@ class HomeDashboardPage extends StatelessWidget {
         actions: [
           IconButton(
             onPressed: () {
-              showComingSoon(context, 'Profile');
+              openPage(context, const ProfilePage());
             },
             icon: const Icon(Icons.account_circle_outlined),
           ),
@@ -158,17 +142,12 @@ class HomeDashboardPage extends StatelessWidget {
         builder: (context, foodViewModel, diaryViewModel, child) {
           final today = DateTime.now();
 
-          final totalCalories =
-              diaryViewModel.getTotalCalories(today);
-          final totalProtein =
-              diaryViewModel.getTotalProtein(today);
-          final totalCarbs =
-              diaryViewModel.getTotalCarbohydrates(today);
-          final totalFat =
-              diaryViewModel.getTotalFat(today);
+          final totalCalories = diaryViewModel.getTotalCalories(today);
+          final totalProtein = diaryViewModel.getTotalProtein(today);
+          final totalCarbs = diaryViewModel.getTotalCarbohydrates(today);
+          final totalFat = diaryViewModel.getTotalFat(today);
 
-          final todayEntries =
-              diaryViewModel.getEntriesForDate(today);
+          final todayEntries = diaryViewModel.getEntriesForDate(today);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 30),
@@ -200,10 +179,7 @@ class HomeDashboardPage extends StatelessWidget {
 
                 const Text(
                   'Stay consistent and make progress every day.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.grey),
                 ),
 
                 const SizedBox(height: 24),
@@ -221,10 +197,7 @@ class HomeDashboardPage extends StatelessWidget {
                     children: [
                       const Row(
                         children: [
-                          Icon(
-                            Icons.restaurant_menu,
-                            color: Color(0xFF527A62),
-                          ),
+                          Icon(Icons.restaurant_menu, color: Color(0xFF527A62)),
                           SizedBox(width: 8),
                           Text(
                             'Daily Nutrition',
@@ -272,6 +245,10 @@ class HomeDashboardPage extends StatelessWidget {
                         ],
                       ),
 
+                      const SizedBox(height: 12),
+
+                      TargetSummary(date: today),
+
                       const SizedBox(height: 18),
 
                       SizedBox(
@@ -317,7 +294,7 @@ class HomeDashboardPage extends StatelessWidget {
                       subtitle: 'Log your training',
                       backgroundColor: const Color(0xFFEDF3F8),
                       onTap: () {
-                        showComingSoon(context, 'Workout Tracker');
+                        openPage(context, const WorkoutPage());
                       },
                     ),
                   ],
@@ -333,7 +310,7 @@ class HomeDashboardPage extends StatelessWidget {
                       subtitle: 'Review your progress',
                       backgroundColor: const Color(0xFFF1EFF9),
                       onTap: () {
-                        showComingSoon(context, 'Progress Dashboard');
+                        openPage(context, const ProgressPage());
                       },
                     ),
                     const SizedBox(width: 12),
@@ -343,7 +320,11 @@ class HomeDashboardPage extends StatelessWidget {
                       subtitle: 'Get nutrition ideas',
                       backgroundColor: const Color(0xFFFBF1E8),
                       onTap: () {
-                        showComingSoon(context, 'Nourish AI');
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text('Nourish AI is coming soon!'),
+                          ),
+                        );
                       },
                     ),
                   ],
@@ -359,49 +340,35 @@ class HomeDashboardPage extends StatelessWidget {
 
                 const SizedBox(height: 12),
 
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(18),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFFE5EDE6),
-                    ),
-                  ),
-                  child: const Row(
-                    children: [
-                      CircleAvatar(
-                        backgroundColor: Color(0xFFEDF3F8),
-                        child: Icon(
+                Card(
+                  child: Builder(
+                    builder: (context) {
+                      final sessions = context
+                          .watch<WorkoutViewModel>()
+                          .sessionsOn(today);
+                      final sets = sessions.fold<int>(
+                        0,
+                        (sum, s) => sum + s.totalSets,
+                      );
+
+                      return ListTile(
+                        leading: const Icon(
                           Icons.fitness_center,
                           color: Color(0xFF527A62),
                         ),
-                      ),
-                      SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'No workout logged yet',
-                              style: TextStyle(
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF263D30),
-                              ),
-                            ),
-                            SizedBox(height: 4),
-                            Text(
-                              'Your workout summary will appear here.',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.grey,
-                              ),
-                            ),
-                          ],
+                        title: Text(
+                          sessions.isEmpty
+                              ? 'No workout logged yet'
+                              : sessions.map((s) => s.name).join(', '),
                         ),
-                      ),
-                    ],
+                        subtitle: Text(
+                          sessions.isEmpty
+                              ? 'Tap to log your training.'
+                              : '$sets sets completed today',
+                        ),
+                        onTap: () => openPage(context, const WorkoutPage()),
+                      );
+                    },
                   ),
                 ),
 
@@ -414,9 +381,7 @@ class HomeDashboardPage extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFFE5EDE6),
-                    ),
+                    border: Border.all(color: const Color(0xFFE5EDE6)),
                   ),
                   child: Row(
                     children: [

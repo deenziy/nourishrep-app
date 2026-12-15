@@ -1,5 +1,5 @@
-
 import 'dart:convert';
+
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/food_item.dart';
@@ -12,10 +12,7 @@ class FoodStorage {
 
     final foodData = foods.map((food) => food.toJson()).toList();
 
-    await prefs.setString(
-      _storageKey,
-      jsonEncode(foodData),
-    );
+    await prefs.setString(_storageKey, jsonEncode(foodData));
   }
 
   static Future<List<FoodItem>> loadFoods() async {
@@ -30,9 +27,7 @@ class FoodStorage {
     final List<dynamic> decodedData = jsonDecode(savedData);
 
     return decodedData.map((item) {
-      return FoodItem.fromJson(
-        Map<String, dynamic>.from(item as Map),
-      );
+      return FoodItem.fromJson(Map<String, dynamic>.from(item as Map));
     }).toList();
   }
 

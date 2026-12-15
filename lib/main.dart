@@ -1,10 +1,12 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'views/pages/home_dashboard_page.dart';
 import 'viewmodels/food_viewmodel.dart';
 import 'viewmodels/food_diary_viewmodel.dart';
+import 'viewmodels/profile_viewmodel.dart';
+import 'viewmodels/recipe_viewmodel.dart';
+import 'viewmodels/workout_viewmodel.dart';
 
 void main() {
   runApp(const NourishRepApp());
@@ -23,6 +25,9 @@ class NourishRepApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => FoodDiaryViewModel()..loadEntries(),
         ),
+        ChangeNotifierProvider(create: (_) => ProfileViewModel()..load()),
+        ChangeNotifierProvider(create: (_) => WorkoutViewModel()..load()),
+        ChangeNotifierProvider(create: (_) => RecipeViewModel()..load()),
       ],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,

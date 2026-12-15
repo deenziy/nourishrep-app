@@ -1,4 +1,3 @@
-
 import '../models/food_item.dart';
 import '../services/food_storage.dart';
 

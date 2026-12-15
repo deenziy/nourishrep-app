@@ -1,4 +1,3 @@
-
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -10,29 +9,48 @@ import '../widgets/macro_card.dart';
 import '../widgets/feature_card.dart';
 import '../widgets/meal_section_card.dart';
 
+import '../widgets/date_label.dart';
+import '../widgets/target_summary.dart';
+
 import 'add_food_page.dart';
+import 'recipe_builder_page.dart';
 import 'search_food_page.dart';
 import 'saved_foods_page.dart';
 import '../../models/food_log_entry.dart';
 
-class NutritionTrackerPage extends StatelessWidget {
+class NutritionTrackerPage extends StatefulWidget {
   const NutritionTrackerPage({super.key});
+
+  @override
+  State<NutritionTrackerPage> createState() => _NutritionTrackerPageState();
+}
+
+class _NutritionTrackerPageState extends State<NutritionTrackerPage> {
+  DateTime _date = DateTime.now();
+
+  Future<void> pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _date,
+      firstDate: DateTime(2020),
+      lastDate: DateTime.now(),
+    );
+    if (picked != null) setState(() => _date = picked);
+  }
 
   // Open the page for manually adding a custom food.
   Future<void> openCustomFood(BuildContext context) async {
     final result = await Navigator.push<FoodItem>(
       context,
-      MaterialPageRoute(
-        builder: (_) => const AddFoodPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const AddFoodPage()),
     );
 
-    if (result == null || !context.mounted) return;
+    if (result == null || !mounted) return;
 
     try {
       await context.read<FoodViewModel>().addFood(result);
 
-      if (!context.mounted) return;
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -41,12 +59,10 @@ class NutritionTrackerPage extends StatelessWidget {
         ),
       );
     } catch (_) {
-      if (!context.mounted) return;
+      if (!mounted) return;
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Failed to save food. Please try again.'),
-        ),
+        const SnackBar(content: Text('Failed to save food. Please try again.')),
       );
     }
   }
@@ -55,9 +71,7 @@ class NutritionTrackerPage extends StatelessWidget {
   void openFoodSearch(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const SearchFoodPage(),
-      ),
+      MaterialPageRoute(builder: (_) => const SearchFoodPage()),
     );
   }
 
@@ -65,19 +79,7 @@ class NutritionTrackerPage extends StatelessWidget {
   void openFoodLibrary(BuildContext context) {
     Navigator.push(
       context,
-      MaterialPageRoute(
-        builder: (_) => const SavedFoodsPage(),
-      ),
-    );
-  }
-
-  // Display a message for unfinished features.
-  void showComingSoon(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature is coming soon!'),
-        backgroundColor: const Color(0xFF527A62),
-      ),
+      MaterialPageRoute(builder: (_) => const SavedFoodsPage()),
     );
   }
 
@@ -96,16 +98,12 @@ class NutritionTrackerPage extends StatelessWidget {
       ),
       body: Consumer2<FoodViewModel, FoodDiaryViewModel>(
         builder: (context, foodViewModel, diaryViewModel, child) {
-          final today = DateTime.now();
+          final today = _date;
 
-          final totalCalories =
-              diaryViewModel.getTotalCalories(today);
-          final totalProtein =
-              diaryViewModel.getTotalProtein(today);
-          final totalCarbs =
-              diaryViewModel.getTotalCarbohydrates(today);
-          final totalFat =
-              diaryViewModel.getTotalFat(today);
+          final totalCalories = diaryViewModel.getTotalCalories(today);
+          final totalProtein = diaryViewModel.getTotalProtein(today);
+          final totalCarbs = diaryViewModel.getTotalCarbohydrates(today);
+          final totalFat = diaryViewModel.getTotalFat(today);
 
           return SingleChildScrollView(
             padding: const EdgeInsets.all(20),
@@ -125,10 +123,7 @@ class NutritionTrackerPage extends StatelessWidget {
                 const Text(
                   'Keep track of what you eat and understand '
                   'your daily nutritional intake.',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(fontSize: 14, color: Colors.grey),
                 ),
 
                 const SizedBox(height: 24),
@@ -152,7 +147,7 @@ class NutritionTrackerPage extends StatelessWidget {
                           ),
                           SizedBox(width: 8),
                           Text(
-                            "Today's Nutrition",
+                            'Nutrition Summary',
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 17,
@@ -174,8 +169,8 @@ class NutritionTrackerPage extends StatelessWidget {
 
                       Text(
                         totalCalories == 0
-                            ? 'No meals logged today'
-                            : 'Total calories consumed today',
+                            ? 'No meals logged'
+                            : 'Total calories consumed',
                         style: const TextStyle(
                           fontSize: 13,
                           color: Color(0xFF626B63),
@@ -187,22 +182,15 @@ class NutritionTrackerPage extends StatelessWidget {
                       // Reusable Macro Cards
                       Row(
                         children: [
-                          MacroCard(
-                            label: 'Protein',
-                            value: totalProtein,
-                          ),
+                          MacroCard(label: 'Protein', value: totalProtein),
                           const SizedBox(width: 8),
-                          MacroCard(
-                            label: 'Carbs',
-                            value: totalCarbs,
-                          ),
+                          MacroCard(label: 'Carbs', value: totalCarbs),
                           const SizedBox(width: 8),
-                          MacroCard(
-                            label: 'Fat',
-                            value: totalFat,
-                          ),
+                          MacroCard(label: 'Fat', value: totalFat),
                         ],
                       ),
+                      const SizedBox(height: 12),
+                      TargetSummary(date: today),
                     ],
                   ),
                 ),
@@ -221,10 +209,7 @@ class NutritionTrackerPage extends StatelessWidget {
                 const SizedBox(height: 5),
                 const Text(
                   'Choose how you want to record or manage your food.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey,
-                  ),
+                  style: TextStyle(fontSize: 13, color: Colors.grey),
                 ),
                 const SizedBox(height: 14),
 
@@ -270,11 +255,12 @@ class NutritionTrackerPage extends StatelessWidget {
                       child: FeatureCard(
                         icon: Icons.restaurant_menu,
                         title: 'Recipe Builder',
-                        description:
-                            'Calculate nutrition from ingredients',
-                        onTap: () => showComingSoon(
+                        description: 'Calculate nutrition from ingredients',
+                        onTap: () => Navigator.push(
                           context,
-                          'Recipe Builder',
+                          MaterialPageRoute(
+                            builder: (_) => const RecipeBuilderPage(),
+                          ),
                         ),
                       ),
                     ),
@@ -293,12 +279,10 @@ class NutritionTrackerPage extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 5),
-                const Text(
-                  'Your meals recorded for today.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: Colors.grey,
-                  ),
+                TextButton.icon(
+                  onPressed: pickDate,
+                  icon: const Icon(Icons.calendar_today, size: 18),
+                  label: Text(dateLabel(today)),
                 ),
                 const SizedBox(height: 12),
 
@@ -315,24 +299,28 @@ class NutritionTrackerPage extends StatelessWidget {
                   MealSectionCard(
                     diaryViewModel: diaryViewModel,
                     mealType: MealType.breakfast,
+                    date: today,
                     title: 'Breakfast',
                     icon: Icons.wb_sunny_outlined,
                   ),
                   MealSectionCard(
                     diaryViewModel: diaryViewModel,
                     mealType: MealType.lunch,
+                    date: today,
                     title: 'Lunch',
                     icon: Icons.lunch_dining_outlined,
                   ),
                   MealSectionCard(
                     diaryViewModel: diaryViewModel,
                     mealType: MealType.dinner,
+                    date: today,
                     title: 'Dinner',
                     icon: Icons.dinner_dining_outlined,
                   ),
                   MealSectionCard(
                     diaryViewModel: diaryViewModel,
                     mealType: MealType.snacks,
+                    date: today,
                     title: 'Snacks',
                     icon: Icons.local_cafe_outlined,
                   ),
