@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
@@ -5,7 +6,10 @@ import '../../models/user_profile.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 
 class ProfilePage extends StatefulWidget {
-  const ProfilePage({super.key});
+  // True right after registering: the data must be filled in first.
+  final bool onboarding;
+
+  const ProfilePage({super.key, this.onboarding = false});
 
   @override
   State<ProfilePage> createState() => _ProfilePageState();
@@ -145,7 +149,8 @@ class _ProfilePageState extends State<ProfilePage> {
           sodium: value(6),
         ),
       );
-      if (!mounted) return;
+      // During onboarding the app switches to Home by itself.
+      if (!mounted || widget.onboarding) return;
       _message('Profile and targets saved.');
       Navigator.pop(context);
     } catch (_) {
@@ -212,7 +217,18 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile & Goals')),
+      appBar: AppBar(
+        title: Text(
+          widget.onboarding ? 'Tell us about you' : 'Profile & Goals',
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Log out',
+            icon: const Icon(Icons.logout),
+            onPressed: () => FirebaseAuth.instance.signOut(),
+          ),
+        ],
+      ),
       body: Form(
         key: _formKey,
         child: SingleChildScrollView(
@@ -272,7 +288,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 width: double.infinity,
                 child: FilledButton(
                   onPressed: _save,
-                  child: const Text('Save'),
+                  child: Text(widget.onboarding ? 'Start' : 'Save'),
                 ),
               ),
             ],

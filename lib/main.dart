@@ -1,14 +1,31 @@
+import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:provider/provider.dart';
 
-import 'views/pages/home_dashboard_page.dart';
-import 'viewmodels/food_viewmodel.dart';
-import 'viewmodels/food_diary_viewmodel.dart';
-import 'viewmodels/profile_viewmodel.dart';
-import 'viewmodels/recipe_viewmodel.dart';
-import 'viewmodels/workout_viewmodel.dart';
+import 'firebase_options.dart';
+import 'views/pages/auth_page.dart';
+import 'views/pages/session_gate.dart';
+import 'app.dart';
 
-void main() {
+// Optional fixed App Check debug token, see api_keys.json.
+const _debugToken = String.fromEnvironment('APPCHECK_DEBUG_TOKEN');
+const _useAppCheck = false;
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // Firebase AI Logic is protected by App Check. Debug builds use the debug
+  // provider; a released web app would need reCAPTCHA here.
+  if (_useAppCheck && kDebugMode) {
+    final token = _debugToken.isEmpty ? null : _debugToken;
+    await FirebaseAppCheck.instance.activate(
+      providerWeb: WebDebugProvider(debugToken: token),
+      providerAndroid: AndroidDebugProvider(debugToken: token),
+    );
+  }
+
   runApp(const NourishRepApp());
 }
 
@@ -17,36 +34,20 @@ class NourishRepApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(
-          create: (context) => FoodViewModel()..loadFoods(),
-        ),
-        ChangeNotifierProvider(
-          create: (context) => FoodDiaryViewModel()..loadEntries(),
-        ),
-        ChangeNotifierProvider(create: (_) => ProfileViewModel()..load()),
-        ChangeNotifierProvider(create: (_) => WorkoutViewModel()..load()),
-        ChangeNotifierProvider(create: (_) => RecipeViewModel()..load()),
-      ],
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        title: 'NOURISHREP',
-        theme: ThemeData(
-          useMaterial3: true,
-          scaffoldBackgroundColor: const Color(0xFFF8FAF7),
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF527A62),
-            primary: const Color(0xFF527A62),
-          ),
-          appBarTheme: const AppBarTheme(
-            backgroundColor: Color(0xFFF8FAF7),
-            foregroundColor: Color(0xFF263D30),
-            elevation: 0,
-          ),
-        ),
-        home: const HomeDashboardPage(),
-      ),
+    return StreamBuilder<User?>(
+      stream: FirebaseAuth.instance.authStateChanges(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return buildApp(
+            const Scaffold(body: Center(child: CircularProgressIndicator())),
+          );
+        }
+
+        final user = snapshot.data;
+        if (user == null) return buildApp(const AuthPage());
+
+        return SessionGate(key: ValueKey(user.uid), uid: user.uid);
+      },
     );
   }
 }

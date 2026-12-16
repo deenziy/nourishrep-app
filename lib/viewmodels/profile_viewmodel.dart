@@ -9,6 +9,9 @@ class ProfileViewModel extends ChangeNotifier {
 
   UserProfile? _profile;
   NutritionTarget? _target;
+  bool _isLoaded = false;
+
+  bool get isLoaded => _isLoaded;
 
   UserProfile? get profile => _profile;
   NutritionTarget? get target => _target;
@@ -18,11 +21,16 @@ class ProfileViewModel extends ChangeNotifier {
     final target = await JsonStorage.load(_targetKey);
 
     if (profile != null) {
-      _profile = UserProfile.fromJson(Map<String, dynamic>.from(profile));
+      _profile = UserProfile.fromJson(
+        Map<String, dynamic>.from(profile as Map),
+      );
     }
     if (target != null) {
-      _target = NutritionTarget.fromJson(Map<String, dynamic>.from(target));
+      _target = NutritionTarget.fromJson(
+        Map<String, dynamic>.from(target as Map),
+      );
     }
+    _isLoaded = true;
     notifyListeners();
   }
 

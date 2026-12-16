@@ -5,6 +5,7 @@ import '../../viewmodels/food_viewmodel.dart';
 import '../../viewmodels/food_diary_viewmodel.dart';
 import '../../viewmodels/workout_viewmodel.dart';
 import '../widgets/target_summary.dart';
+import 'nourish_ai_page.dart';
 import 'nutrition_tracker_page.dart';
 import 'profile_page.dart';
 import 'progress_page.dart';
@@ -320,11 +321,7 @@ class HomeDashboardPage extends StatelessWidget {
                       subtitle: 'Get nutrition ideas',
                       backgroundColor: const Color(0xFFFBF1E8),
                       onTap: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Nourish AI is coming soon!'),
-                          ),
-                        );
+                        openPage(context, const NourishAiPage());
                       },
                     ),
                   ],
